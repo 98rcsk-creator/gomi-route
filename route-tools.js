@@ -50,7 +50,7 @@ function getSavedPath(paths = storedPaths) {
 function switchDay(entry) {
   if (draftPath) {
     if (entry === route) return;
-    if (draftChanged && !confirm('編集中の線を破棄して曜日を切り替えますか？')) return;
+    if (draftChanged && !confirm('編集を破棄して曜日を変えますか？')) return;
     draftPath = null;
     draftChanged = false;
   }
@@ -90,7 +90,7 @@ function editDrawnPath() {
 
 function renderDraft() {
   const count = draftPath.filter((point) => point.collect).length;
-  element('draw-msg').textContent = `地図を順にタップ（${draftPath.length} 点・回収 ${count} 地点）。保存すると回収チェックを使えます。`;
+  element('draw-msg').textContent = `地図を順にタップ（${draftPath.length} 点・回収 ${count} 地点）。`;
   renderProgress();
 }
 
@@ -106,7 +106,7 @@ function writeDrawnPath(points, expectedPath) {
   try {
     const updated = readDrawnPaths();
     if (JSON.stringify(getSavedPath(updated)) !== JSON.stringify(expectedPath)) {
-      element('draw-msg').textContent = '別のタブでルートが更新されました。編集を取り消して最新の線を確認してください。';
+      element('draw-msg').textContent = '別のタブでルートが更新されました。編集を開き直してください。';
       return false;
     }
     if (points) updated[route.id] = points;
@@ -114,7 +114,7 @@ function writeDrawnPath(points, expectedPath) {
     localStorage.setItem(pathStorageKey, JSON.stringify(updated));
     storedPaths = updated;
   } catch {
-    element('draw-msg').textContent = 'このブラウザでは線を保存できません。';
+    element('draw-msg').textContent = '線を保存できません。';
     return false;
   }
   return true;
@@ -171,7 +171,7 @@ function showGpsPosition({ coords, timestamp }) {
   gpsAccuracy.bringToFront();
   gpsMarker.bringToFront();
   const time = new Date(timestamp).toLocaleTimeString('ja-JP');
-  element('gps-fix').textContent = `端末が推定した精度 ±${Math.ceil(accuracy)} m ・ ${time} に取得`;
+  element('gps-fix').textContent = `推定精度 ±${Math.ceil(accuracy)} m ／ ${time} 取得`;
 }
 
 function centerGps(zoomIn = false) {
@@ -182,14 +182,14 @@ function centerGps(zoomIn = false) {
 
 function gpsAvailable() {
   if (map && window.isSecureContext && navigator.geolocation) return true;
-  element('gpsmsg').textContent = '現在地の表示には、地図と位置情報に対応したブラウザが必要です。';
+  element('gpsmsg').textContent = '位置情報に対応したブラウザが必要です。';
   return false;
 }
 
 function gpsErrorMessage(error) {
   return error.code === 1
-    ? '位置情報の使用が許可されていません。ブラウザの設定を確認してください。'
-    : '位置情報を取得できませんでした。空が開けた場所で再試行してください。';
+    ? '位置情報が許可されていません。設定を確認してください。'
+    : '位置情報を取得できません。屋外で再試行してください。';
 }
 
 function locate() {
@@ -209,7 +209,7 @@ function locate() {
     gpsPending = false;
     showGpsPosition(fix);
     centerGps(true);
-    element('gpsmsg').textContent = '現在地を表示しました。曜日ボタンでルート全体に戻れます。';
+    element('gpsmsg').textContent = '現在地を表示しました。曜日を押すとルートに戻ります。';
     updateGpsControls();
   }, (error) => {
     if (request !== gpsRequest) return;
@@ -241,20 +241,20 @@ function toggleFollow() {
   gpsPending = false;
   clearGpsPosition();
   gpsCenterOnFix = true;
-  element('gpsmsg').textContent = '追従を開始しました。位置情報を取得中…';
+  element('gpsmsg').textContent = 'GPSの位置情報を取得中…';
   gpsWatch = navigator.geolocation.watchPosition((fix) => {
     if (request !== gpsRequest) return;
     const firstFix = gpsPoint === null;
     showGpsPosition(fix);
     if (gpsCenterOnFix) centerGps(firstFix);
-    element('gpsmsg').textContent = 'GPS追従中。青い円は端末が推定した測位の範囲です。';
+    element('gpsmsg').textContent = 'GPS追従中。青い円は測位の目安です。';
   }, (error) => {
     if (request !== gpsRequest) return;
     if (error.code === 1) {
       stopFollow(gpsErrorMessage(error));
     } else {
       clearGpsPosition();
-      element('gpsmsg').textContent = '位置情報を受信できません。次の測位を待っています。';
+      element('gpsmsg').textContent = '位置情報が途切れました。次の測位を待っています。';
     }
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   updateGpsControls();
@@ -276,7 +276,7 @@ function setupRouteTools() {
     renderDraft();
   });
   element('draw-save').addEventListener('click', () => {
-    if (draftPath?.length >= 2 && writeDrawnPath(draftPath, draftBasePath)) finishDrawnPath(`${route.day}曜日の線と回収地点をこのブラウザに保存しました。`);
+    if (draftPath?.length >= 2 && writeDrawnPath(draftPath, draftBasePath)) finishDrawnPath(`${route.day}曜日の線と回収地点を保存しました。`);
   });
   element('draw-cancel').addEventListener('click', () => finishDrawnPath('編集を取り消しました。'));
   element('draw-remove').addEventListener('click', () => {
@@ -297,7 +297,7 @@ function setupRouteTools() {
   });
   map?.on('dragstart', () => { gpsCenterOnFix = false; });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && (gpsWatch !== null || gpsPending)) stopFollow('画面を離れたため、位置情報の取得を停止しました。');
+    if (document.hidden && (gpsWatch !== null || gpsPending)) stopFollow('画面を離れたため、位置情報の取得を停止。');
   });
   addEventListener('pagehide', () => {
     if (gpsWatch !== null || gpsPending) stopFollow('位置情報の取得を停止しました。');

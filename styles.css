@@ -71,6 +71,7 @@ h1 { font-size: clamp(1.18rem, 5.45vw, 2.15rem); letter-spacing: .015em; }
 h2 { font-size: 1.16rem; }
 h3 { font-size: 1.02rem; }
 .muted, .mapnote, .feedback, .warn, .helper { color: var(--muted); font-size: .875rem; }
+.mapnote, .feedback, .warn, .guide li { text-wrap: balance; }
 .line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .panel { background: white; border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: 0 2px 7px #1d43851c; }
 
@@ -97,11 +98,10 @@ h3 { font-size: 1.02rem; }
 .guide[open] .guide-close { display: inline; }
 .guide[open] summary { border-radius: 17px 17px 0 0; }
 .guide-body { padding-inline: 16px; }
-.guide ol { margin: 12px 0; padding-inline-start: 24px; }
-.guide li + li { margin-top: 6px; }
-.guide p { margin: 10px 0; font-size: .875rem; color: var(--muted); }
-.guide p:last-child { margin-bottom: 14px; }
-.guide p strong { color: var(--ink); }
+.guide ol, .guide ul { margin: 8px 0 12px; padding-inline-start: 24px; }
+.guide h3 { margin-top: 12px; font-size: .9375rem; }
+.guide li + li { margin-top: 3px; }
+.guide li::marker { color: var(--blue); font-weight: 700; }
 
 .day-panel { margin-bottom: 14px; }
 .days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
@@ -182,6 +182,7 @@ button, a, input, summary { touch-action: manipulation; }
 .text-link, .reset { display: inline-flex; align-items: center; min-height: 44px; color: var(--deep); text-decoration: underline; font-size: .875rem; }
 .reset { border: 0; background: none; padding: 2px 0; margin-top: 4px; }
 .warn { line-height: 1.6; margin: 13px 3px 0; }
+.warn + .warn { margin-top: 4px; }
 
 @media (max-width: 360px) {
   .page-width { padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }

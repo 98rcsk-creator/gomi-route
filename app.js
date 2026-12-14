@@ -38,7 +38,7 @@ function saveProgress(update) {
     element('storagemsg').textContent = '';
   } catch {
     progressUnsaved = true;
-    element('storagemsg').textContent = 'このブラウザでは回収チェックを保存できません。';
+    element('storagemsg').textContent = '回収チェックを保存できません。';
   }
   renderProgress();
 }
@@ -91,10 +91,10 @@ function googleLink(next) {
     preview.searchParams.set('origin', toCoordinate(depot));
     preview.searchParams.set('destination', toCoordinate(depot));
     if (stops.length) preview.searchParams.set('waypoints', stops.map(toCoordinate).join('|'));
-    element('google').textContent = 'Google マップで回収ルート全体を確認';
+    element('google').textContent = 'Google マップで全体を見る';
   } else {
     preview.searchParams.set('destination', toCoordinate(next ?? depot));
-    element('google').textContent = next ? 'Google マップで次の地点を確認' : 'Google マップで帰着地点を確認';
+    element('google').textContent = next ? 'Google マップで次の地点を見る' : 'Google マップで帰着地点を見る';
   }
   element('google').href = preview.href;
 }
@@ -161,7 +161,7 @@ function renderProgress(fit = false) {
     status.classList.toggle('next', next === stop);
     status.textContent = done ? '回収済み' : next === stop ? '次の回収地点' : `回収地点 ${index + 1}`;
   });
-  element('checklist-help').textContent = editing ? '地図に打った回収地点です。保存するとチェックできます。' : '回収した地点にチェックを入れます。';
+  element('checklist-help').textContent = editing ? '保存後にチェックできます。' : '回収した地点をチェック。';
   element('nav-card').hidden = editing;
   element('reset').hidden = editing;
   element('google').hidden = path !== null;
@@ -265,7 +265,7 @@ function setupMap() {
     referrerPolicy: 'strict-origin-when-cross-origin',
   });
   const note = element('mapnote');
-  const normalNote = '点線は仮ルート、実線は手描きのルート。矢印は走行方向。';
+  const normalNote = '点線は仮ルート、実線は手描き。矢印は進行方向。';
   let loadedTiles = 0;
   tiles.on('loading', () => { loadedTiles = 0; });
   tiles.on('tileload', () => {
@@ -273,7 +273,7 @@ function setupMap() {
     note.textContent = normalNote;
   });
   tiles.on('load', () => {
-    if (!loadedTiles) note.textContent = '背景地図を読み込めません。ルート線・矢印・回収地点は表示できます。';
+    if (!loadedTiles) note.textContent = '背景地図を読み込めません。ルートは表示中です。';
   });
   tiles.addTo(map);
   map.on('zoomend', setZoomButtons);
