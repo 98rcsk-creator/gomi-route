@@ -10,6 +10,11 @@
 /test-results/
 /playwright-report/
 
+# Xcode のローカル設定とビルド出力
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
 # OS の生成ファイル
 .DS_Store
 Thumbs.db
