@@ -147,7 +147,11 @@ function renderProgress(fit = false) {
   element('nav-card').hidden = editing;
   element('reset').hidden = editing;
   const ending = path?.at(-1);
-  navigationLinks(next, ending && { name: '手描きルートの終点', position: ending.position });
+  const destination = next ?? (ending && { name: '手描きルートの終点', position: ending.position }) ?? depot;
+  navigationLinks(next, destination);
+  const previousStop = stops[(next ? stops.indexOf(next) : stops.length) - 1];
+  const origin = previousStop?.position ?? path?.[0]?.position ?? depot.position;
+  updateMapComparison(origin, destination, editing);
   renderDrawControls();
 
   const legs = routeLegs();

@@ -13,6 +13,7 @@ let gpsPoint = null;
 let gpsCenterOnFix = false;
 let gpsPending = false;
 let gpsRequest = 0;
+let comparisonUrl = '';
 
 function readDrawnPaths() {
   try {
@@ -120,8 +121,7 @@ function writeDrawnPath(points, expectedPath) {
   return true;
 }
 
-function navigationLinks(next, ending) {
-  const destination = next ?? ending ?? depot;
+function navigationLinks(next, destination) {
   const coordinate = destination.position.join(',');
   const url = new URL('https://www.google.com/maps/dir/');
   url.search = new URLSearchParams({
@@ -134,8 +134,34 @@ function navigationLinks(next, ending) {
   apple.search = new URLSearchParams({ destination: coordinate, mode: 'driving' });
   element('nav-next').href = url.href;
   element('nav-apple').href = apple.href;
-  element('nav-heading').textContent = next ? '次の回収地点へナビ' : ending ? '終点へナビ' : '帰着地点へナビ';
+  element('nav-heading').textContent = next ? '次の回収地点へナビ' : destination === depot ? '帰着地点へナビ' : '終点へナビ';
   element('nav-destination').textContent = destination.name;
+}
+
+function updateMapComparison(origin, destination, editing) {
+  const comparison = element('map-compare');
+  comparison.hidden = editing;
+  if (editing) comparison.open = false;
+
+  const start = origin.join(',');
+  const end = destination.position.join(',');
+  const samePoint = start === end;
+  const url = new URL('https://maps.google.com/maps');
+  url.search = new URLSearchParams(samePoint ? { q: end, z: '16' } : { saddr: start, daddr: end, dirflg: 'd' });
+  url.searchParams.set('output', 'embed');
+  url.searchParams.set('hl', 'ja');
+  comparisonUrl = url.href;
+  element('comparison-note').textContent = samePoint ? `${destination.name} 周辺` : `${destination.name} までの参考経路`;
+  loadMapComparison();
+}
+
+function loadMapComparison() {
+  const frame = element('comparison-map');
+  if (!element('map-compare').open) {
+    frame.removeAttribute('src');
+    return;
+  }
+  if (comparisonUrl && frame.getAttribute('src') !== comparisonUrl) frame.src = comparisonUrl;
 }
 
 function updateGpsControls() {
@@ -262,6 +288,10 @@ function toggleFollow() {
 
 function setupRouteTools() {
   if (map) map.createPane('gps-overlay').style.zIndex = '625';
+  element('map-compare').addEventListener('toggle', () => {
+    loadMapComparison();
+    map?.invalidateSize({ animate: false });
+  });
   element('gps').addEventListener('click', locate);
   element('gps-follow').addEventListener('click', toggleFollow);
   element('draw-start').addEventListener('click', editDrawnPath);

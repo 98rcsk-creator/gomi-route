@@ -128,6 +128,13 @@ button, a, input, summary { touch-action: manipulation; }
 .mapwrap.real #fallback { display: none; }
 .mapwrap.real #map { visibility: visible; }
 .mapnote { margin: 7px 0 12px; line-height: 1.45; }
+.map-compare { margin-top: 12px; padding: 0 10px; border: 1px solid var(--border); border-radius: 11px; background: var(--tint); }
+.map-compare summary { min-height: 44px; padding-block: 9px; color: var(--deep); cursor: pointer; font-weight: 720; font-size: .875rem; }
+.map-compare .helper { margin: 2px 0 7px; text-wrap: balance; }
+.map-compare iframe { display: block; width: 100%; height: clamp(220px, 34vh, 335px); margin-bottom: 10px; border: 0; border-radius: 8px; }
+@media (max-width: 809px) {
+  .map-panel:has(.map-compare[open]) .mapwrap { height: clamp(210px, 32vh, 300px); }
+}
 .zoom { z-index: 1001; position: absolute; top: 9px; left: 9px; display: grid; border: 1px solid #8394b1; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 5px #172c3130; }
 .zoom button { width: 44px; min-height: 44px; border: 0; background: white; color: var(--ink); font-size: 1.5rem; line-height: 1; }
 .zoom button + button { border-top: 1px solid #dce6f4; }

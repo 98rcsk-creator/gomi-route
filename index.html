@@ -7,11 +7,11 @@
   <title>ごみ収集ルート管理 | 確認用サンプル</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=0.4.4">
+  <link rel="stylesheet" href="styles.css?v=0.5.0">
   <script src="vendor/leaflet/leaflet.js" defer></script>
   <script src="routes.js" defer></script>
-  <script src="route-tools.js?v=0.4.3" defer></script>
-  <script src="app.js?v=0.4.4" defer></script>
+  <script src="route-tools.js?v=0.5.0" defer></script>
+  <script src="app.js?v=0.5.0" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -92,6 +92,11 @@
         </div>
         <p class="feedback" id="gpsmsg" role="status"></p>
         <p class="feedback" id="gps-fix"></p>
+        <details class="map-compare" id="map-compare">
+          <summary>Google マップと見比べる</summary>
+          <p class="helper" id="comparison-note"></p>
+          <iframe id="comparison-map" title="Google マップの経路比較" referrerpolicy="no-referrer"></iframe>
+        </details>
       </section>
 
       <section class="panel checklist-panel" id="checklist" aria-labelledby="stops-heading">
