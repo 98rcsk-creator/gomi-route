@@ -1,8 +1,10 @@
 'use strict';
 
-const pathStorageKey = 'gomi-route:drawn-paths:v1';
+const pathStorageKey = 'gomi-route:drawn-paths:v2';
+const previousPathKey = 'gomi-route:drawn-paths:v1';
 let storedPaths = readDrawnPaths();
 let draftPath = null;
+let draftBasePath = null;
 let draftChanged = false;
 let gpsMarker;
 let gpsAccuracy;
@@ -14,19 +16,35 @@ let gpsRequest = 0;
 
 function readDrawnPaths() {
   try {
-    const savedPaths = JSON.parse(localStorage.getItem(pathStorageKey));
+    const current = localStorage.getItem(pathStorageKey);
+    if (current === null) {
+      const previous = JSON.parse(localStorage.getItem(previousPathKey));
+      return Object.fromEntries(ROUTE_DATA.routes.flatMap(({ id }) => {
+        const positions = previous?.[id];
+        if (!Array.isArray(positions)) return [];
+        const points = positions.map((position, index) => ({ id: `draw:legacy:${index}`, position, collect: true }));
+        return [[id, points]];
+      }));
+    }
+    const savedPaths = JSON.parse(current);
     return savedPaths && typeof savedPaths === 'object' && !Array.isArray(savedPaths) ? savedPaths : {};
   } catch {
     return {};
   }
 }
 
-function getSavedPath() {
-  const points = storedPaths[route.id];
-  if (!Array.isArray(points) || points.length < 2) return [];
-  return points.every((point) => Array.isArray(point) && point.length === 2 &&
-    Number.isFinite(point[0]) && Math.abs(point[0]) <= 90 &&
-    Number.isFinite(point[1]) && Math.abs(point[1]) <= 180) ? points : [];
+function getSavedPath(paths = storedPaths) {
+  const points = paths[route.id];
+  if (!Array.isArray(points) || points.length < 2) return null;
+  const ids = new Set();
+  return points.every((point) => {
+    if (!point || typeof point.id !== 'string' || !point.id.startsWith('draw:') || ids.has(point.id)) return false;
+    ids.add(point.id);
+    const position = point.position;
+    return typeof point.collect === 'boolean' && Array.isArray(position) && position.length === 2 &&
+      Number.isFinite(position[0]) && Math.abs(position[0]) <= 90 &&
+      Number.isFinite(position[1]) && Math.abs(position[1]) <= 180;
+  }) ? points : null;
 }
 
 function switchDay(entry) {
@@ -48,8 +66,9 @@ function renderDrawControls() {
   const savedPath = getSavedPath();
   element('draw-start').disabled = !map;
   element('draw-entries').hidden = editing;
-  element('draw-start').textContent = savedPath.length ? '保存した線を編集' : '通る道を描く';
-  element('draw-remove').hidden = editing || !savedPath.length || !map;
+  element('draw-start').textContent = savedPath ? '保存した線を編集' : '通る道を描く';
+  element('draw-remove').hidden = editing || !savedPath || !map;
+  element('draw-point-mode').hidden = !editing;
   element('draw-controls').hidden = !editing;
   element('draw-undo').disabled = !draftPath?.length;
   element('draw-clear').disabled = !draftPath?.length;
@@ -62,13 +81,16 @@ function renderDrawControls() {
 
 function editDrawnPath() {
   stopFollow();
-  draftPath = [...getSavedPath()];
+  draftBasePath = getSavedPath();
+  draftPath = [...(draftBasePath ?? [])];
+  element('draw-passage').checked = false;
   draftChanged = false;
   renderDraft();
 }
 
 function renderDraft() {
-  element('draw-msg').textContent = `始点から順に地図をタップ（${draftPath.length} 点）。地図を動かすときはドラッグ。`;
+  const count = draftPath.filter((point) => point.collect).length;
+  element('draw-msg').textContent = `地図を順にタップ（${draftPath.length} 点・回収 ${count} 地点）。保存すると回収チェックを使えます。`;
   renderProgress();
 }
 
@@ -80,9 +102,13 @@ function finishDrawnPath(message, fit = false) {
   element('draw-msg').textContent = message;
 }
 
-function writeDrawnPath(points) {
+function writeDrawnPath(points, expectedPath) {
   try {
     const updated = readDrawnPaths();
+    if (JSON.stringify(getSavedPath(updated)) !== JSON.stringify(expectedPath)) {
+      element('draw-msg').textContent = '別のタブでルートが更新されました。編集を取り消して最新の線を確認してください。';
+      return false;
+    }
     if (points) updated[route.id] = points;
     else delete updated[route.id];
     localStorage.setItem(pathStorageKey, JSON.stringify(updated));
@@ -94,8 +120,8 @@ function writeDrawnPath(points) {
   return true;
 }
 
-function navigationLinks(next) {
-  const destination = next ?? depot;
+function navigationLinks(next, ending) {
+  const destination = next ?? ending ?? depot;
   const coordinate = destination.position.join(',');
   const url = new URL('https://www.google.com/maps/dir/');
   url.search = new URLSearchParams({
@@ -108,7 +134,7 @@ function navigationLinks(next) {
   apple.search = new URLSearchParams({ destination: coordinate, mode: 'driving' });
   element('nav-next').href = url.href;
   element('nav-apple').href = apple.href;
-  element('nav-heading').textContent = next ? '次の回収地点へナビ' : '帰着地点へナビ';
+  element('nav-heading').textContent = next ? '次の回収地点へナビ' : ending ? '終点へナビ' : '帰着地点へナビ';
   element('nav-destination').textContent = destination.name;
 }
 
@@ -250,11 +276,12 @@ function setupRouteTools() {
     renderDraft();
   });
   element('draw-save').addEventListener('click', () => {
-    if (draftPath?.length >= 2 && writeDrawnPath(draftPath)) finishDrawnPath(`${route.day}曜日の線をこのブラウザに保存しました。`);
+    if (draftPath?.length >= 2 && writeDrawnPath(draftPath, draftBasePath)) finishDrawnPath(`${route.day}曜日の線と回収地点をこのブラウザに保存しました。`);
   });
   element('draw-cancel').addEventListener('click', () => finishDrawnPath('編集を取り消しました。'));
   element('draw-remove').addEventListener('click', () => {
-    if (confirm(`${route.day}曜日の保存した線を削除しますか？`) && writeDrawnPath(null)) {
+    const current = getSavedPath();
+    if (confirm(`${route.day}曜日の手描き線と手描き地点を削除しますか？`) && writeDrawnPath(null, current)) {
       finishDrawnPath(`${route.day}曜日の線を削除しました。`, true);
     }
   });
@@ -262,8 +289,9 @@ function setupRouteTools() {
     if (draftPath === null) return;
     const point = [latlng.lat, latlng.wrap().lng];
     const previous = draftPath.at(-1);
-    if (previous && previous[0] === point[0] && previous[1] === point[1]) return;
-    draftPath.push(point);
+    if (previous && previous.position[0] === point[0] && previous.position[1] === point[1]) return;
+    const id = `draw:${crypto.getRandomValues(new Uint32Array(4)).join('-')}`;
+    draftPath.push({ id, position: point, collect: !element('draw-passage').checked });
     draftChanged = true;
     renderDraft();
   });
@@ -275,7 +303,7 @@ function setupRouteTools() {
     if (gpsWatch !== null || gpsPending) stopFollow('位置情報の取得を停止しました。');
   });
   addEventListener('storage', ({ key }) => {
-    if (key !== pathStorageKey && key !== null) return;
+    if (key !== pathStorageKey && key !== previousPathKey && key !== null) return;
     storedPaths = readDrawnPaths();
     if (draftPath === null) renderProgress();
   });

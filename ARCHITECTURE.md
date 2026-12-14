@@ -20,6 +20,8 @@ gomi-route/
 ├── ARCHITECTURE.md        構造・データ形式・公開方法
 ├── CHANGELOG.md           変更履歴
 ├── PROGRESS.md            進捗・検証結果
+├── TEST_PLAN.md           自動テストと実機検証表
+├── tests/browser_checks.py ブラウザでの回帰テスト
 └── HANDOVER.md            引き継ぎ
 ```
 
@@ -45,7 +47,7 @@ gomi-route/
 
 ## 手描き線と測位
 
-手描き線は `gomi-route:drawn-paths:v1` に曜日 ID ごとの座標列を保存します。既定ルートの設定は `routes.js` にあり、手描き線を保存したブラウザでは、該当曜日の線の描画に手描き座標を優先します。
+手描き線は `gomi-route:drawn-paths:v2` に曜日 ID ごとの点の列を保存します。各点は `id`、`position`、回収地点かどうかを示す `collect` を持ちます。地図・回収一覧・ナビは同じ座標を参照し、通過点は描画にだけ使います。旧キー `gomi-route:drawn-paths:v1` の座標は、現行値がなければ手描き回収地点として読み取ります。
 
 GPS追従はブラウザの `watchPosition` を使い、停止時は `clearWatch` で解除します。取得した座標と精度は実行中の画面で使用します。次地点へのナビリンクは、Google マップと Apple マップそれぞれの URL 形式で、同じ目的地の座標を渡します。経路は選択したサービスが計算します。
 

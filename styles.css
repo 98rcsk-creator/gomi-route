@@ -91,6 +91,9 @@ button, a, input, summary { touch-action: manipulation; }
 .actions button:disabled { opacity: .55; cursor: default; }
 .actions[hidden], .actions [hidden] { display: none; }
 .route-editor { margin: 9px 0 10px; }
+.point-mode { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--deep); cursor: pointer; font-size: .875rem; }
+.point-mode input { width: 21px; height: 21px; accent-color: var(--green); }
+.point-mode[hidden], .text-link[hidden], .reset[hidden] { display: none; }
 .route-editor button { justify-self: start; background: white; width: 100%; }
 #draw-save:not(:disabled), #gps-follow:not(:disabled) { background: var(--green); color: white; }
 #draw-controls:not([hidden]) { margin-bottom: 9px; }
