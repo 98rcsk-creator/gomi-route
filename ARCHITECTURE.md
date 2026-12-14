@@ -1,6 +1,6 @@
 # システム構造
 
-ブラウザで完結する静的アプリです。GitHub Pages が HTML・CSS・JavaScript を HTTPS で配信します。背景地図は OpenStreetMap に接続し、Google マップは外部リンクで開きます。
+ブラウザで完結する静的アプリです。GitHub Pages が HTML・CSS・JavaScript を HTTPS で配信します。背景地図は OpenStreetMap に接続し、Google マップと Apple マップは外部リンクで開きます。
 
 ## ファイル構成
 
@@ -47,7 +47,7 @@ gomi-route/
 
 手描き線は `gomi-route:drawn-paths:v1` に曜日 ID ごとの座標列を保存します。既定ルートの設定は `routes.js` にあり、手描き線を保存したブラウザでは、該当曜日の線の描画に手描き座標を優先します。
 
-GPS追従はブラウザの `watchPosition` を使い、停止時は `clearWatch` で解除します。取得した座標と精度は実行中の画面で使用します。Google マップへのナビリンクは目的地だけを指定し、Google マップ側で経路を計算します。
+GPS追従はブラウザの `watchPosition` を使い、停止時は `clearWatch` で解除します。取得した座標と精度は実行中の画面で使用します。次地点へのナビリンクは、Google マップと Apple マップそれぞれの URL 形式で、同じ目的地の座標を渡します。経路は選択したサービスが計算します。
 
 ## 公開環境
 

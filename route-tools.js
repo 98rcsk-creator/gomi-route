@@ -47,7 +47,7 @@ function renderDrawControls() {
   const editing = draftPath !== null;
   const savedPath = getSavedPath();
   element('draw-start').disabled = !map;
-  element('draw-start').hidden = editing;
+  element('draw-entries').hidden = editing;
   element('draw-start').textContent = savedPath.length ? '保存した線を編集' : '通る道を描く';
   element('draw-remove').hidden = editing || !savedPath.length || !map;
   element('draw-controls').hidden = !editing;
@@ -94,18 +94,22 @@ function writeDrawnPath(points) {
   return true;
 }
 
-function googleNavigationLink(next) {
+function navigationLinks(next) {
+  const destination = next ?? depot;
+  const coordinate = destination.position.join(',');
   const url = new URL('https://www.google.com/maps/dir/');
   url.search = new URLSearchParams({
     api: '1',
-    destination: (next ?? depot).position.join(','),
+    destination: coordinate,
     travelmode: 'driving',
     dir_action: 'navigate',
   });
-  const link = element('nav-next');
-  link.href = url.href;
-  link.textContent = next ? '次の地点へナビ ↗' : '帰着地点へナビ ↗';
-  link.title = (next ?? depot).name;
+  const apple = new URL('https://maps.apple.com/directions');
+  apple.search = new URLSearchParams({ destination: coordinate, mode: 'driving' });
+  element('nav-next').href = url.href;
+  element('nav-apple').href = apple.href;
+  element('nav-heading').textContent = next ? '次の回収地点へナビ' : '帰着地点へナビ';
+  element('nav-destination').textContent = destination.name;
 }
 
 function updateGpsControls() {

@@ -79,10 +79,10 @@ function googleLink(next) {
     preview.searchParams.set('origin', toCoordinate(depot));
     preview.searchParams.set('destination', toCoordinate(depot));
     if (stops.length) preview.searchParams.set('waypoints', stops.map(toCoordinate).join('|'));
-    element('google').textContent = 'Google マップで確認 ↗';
+    element('google').textContent = 'Google マップで回収ルート全体を確認';
   } else {
     preview.searchParams.set('destination', toCoordinate(next ?? depot));
-    element('google').textContent = next ? '次の回収地点を開く ↗' : '帰着地点を開く ↗';
+    element('google').textContent = next ? 'Google マップで次の地点を確認' : 'Google マップで帰着地点を確認';
   }
   element('google').href = preview.href;
 }
@@ -138,7 +138,7 @@ function renderProgress(fit = false) {
     status.textContent = done ? '回収済み' : next === stop ? '次の回収地点' : `回収地点 ${index + 1}`;
   });
   googleLink(next);
-  googleNavigationLink(next);
+  navigationLinks(next);
   renderDrawControls();
 
   const legs = routeLegs();
