@@ -7,11 +7,11 @@
   <title>ごみ収集ルート管理 | 確認用サンプル</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=0.4.3">
+  <link rel="stylesheet" href="styles.css?v=0.4.4">
   <script src="vendor/leaflet/leaflet.js" defer></script>
   <script src="routes.js" defer></script>
   <script src="route-tools.js?v=0.4.3" defer></script>
-  <script src="app.js?v=0.4.3" defer></script>
+  <script src="app.js?v=0.4.4" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -47,11 +47,9 @@
           <li>曲がり角は「通過点」として打つ。</li>
           <li>「この線を保存」を押す。</li>
         </ul>
-        <h3>現在地とナビ</h3>
+        <h3>現在地</h3>
         <ul>
           <li>「GPS追従を開始」で現在地を追う。</li>
-          <li>回収一覧の下で地図アプリを選ぶ。</li>
-          <li>外部ナビは次の地点まで再計算。</li>
         </ul>
       </div>
     </details>
@@ -111,12 +109,10 @@
         <section class="nav-card" id="nav-card" aria-labelledby="nav-heading">
           <div class="muted" id="nav-heading">次の地点へナビ</div>
           <h3 id="nav-destination"></h3>
-          <p class="helper">地図アプリを選んで開く。</p>
           <div class="actions">
             <a id="nav-next" target="_blank" rel="noopener" aria-describedby="nav-destination">Google マップ</a>
             <a id="nav-apple" target="_blank" rel="noopener" aria-describedby="nav-destination">Apple マップ<br><span>iPhone標準</span></a>
           </div>
-          <a class="text-link" id="google" target="_blank" rel="noopener">Google マップで確認</a>
         </section>
         <button type="button" class="reset" id="reset">進捗をリセット</button>
       </section>

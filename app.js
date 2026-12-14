@@ -81,24 +81,6 @@ function arrowOnLeg(points, portion = 0.58) {
   return null;
 }
 
-function googleLink(next) {
-  const preview = new URL('https://www.google.com/maps/dir/');
-  const stops = route.stops;
-  const toCoordinate = (location) => location.position.join(',');
-  preview.searchParams.set('api', '1');
-  preview.searchParams.set('travelmode', 'driving');
-  if (stops.length <= 3) {
-    preview.searchParams.set('origin', toCoordinate(depot));
-    preview.searchParams.set('destination', toCoordinate(depot));
-    if (stops.length) preview.searchParams.set('waypoints', stops.map(toCoordinate).join('|'));
-    element('google').textContent = 'Google マップで全体を見る';
-  } else {
-    preview.searchParams.set('destination', toCoordinate(next ?? depot));
-    element('google').textContent = next ? 'Google マップで次の地点を見る' : 'Google マップで帰着地点を見る';
-  }
-  element('google').href = preview.href;
-}
-
 function renderDay() {
   document.documentElement.style.setProperty('--route', route.color);
   days.forEach((button, index) => {
@@ -164,8 +146,6 @@ function renderProgress(fit = false) {
   element('checklist-help').textContent = editing ? '保存後にチェックできます。' : '回収した地点をチェック。';
   element('nav-card').hidden = editing;
   element('reset').hidden = editing;
-  element('google').hidden = path !== null;
-  if (path === null) googleLink(next);
   const ending = path?.at(-1);
   navigationLinks(next, ending && { name: '手描きルートの終点', position: ending.position });
   renderDrawControls();
