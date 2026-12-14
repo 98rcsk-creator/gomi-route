@@ -1,0 +1,15 @@
+# ローカル設定と認証情報
+.env
+.env.*
+.envrc
+*.key
+*.pem
+
+# ローカル作業とブラウザ検証結果
+/.local/
+/test-results/
+/playwright-report/
+
+# OS の生成ファイル
+.DS_Store
+Thumbs.db
