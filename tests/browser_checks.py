@@ -15,13 +15,12 @@ def choose_day(page, day):
 
 
 def nav_coordinates(page, coordinates):
-    for selector, host in [('#nav-next', 'www.google.com'), ('#nav-apple', 'maps.apple.com')]:
-        link = urlparse(page.locator(selector).get_attribute('href'))
-        assert link.hostname == host
-        destination = parse_qs(link.query)['destination'][0]
-        actual = [float(value) for value in destination.split(',')]
-        assert len(actual) == len(coordinates)
-        assert all(isclose(a, b, rel_tol=0, abs_tol=1e-10) for a, b in zip(actual, coordinates))
+    link = urlparse(page.locator('#nav-apple').get_attribute('href'))
+    assert link.hostname == 'maps.apple.com'
+    destination = parse_qs(link.query)['destination'][0]
+    actual = [float(value) for value in destination.split(',')]
+    assert len(actual) == len(coordinates)
+    assert all(isclose(a, b, rel_tol=0, abs_tol=1e-10) for a, b in zip(actual, coordinates))
 
 
 def edit_and_check(browser, origin, profile, label):
@@ -31,6 +30,8 @@ def edit_and_check(browser, origin, profile, label):
     page.on('pageerror', lambda error: errors.append(str(error)))
     assert page.goto(origin, wait_until='domcontentloaded').status == 200
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    expect(page.locator('#nav-card a')).to_have_count(1)
+    expect(page.locator('iframe')).to_have_count(0)
     choose_day(page, '月')
     rows = page.locator('#stops input')
     pins = page.locator('.route-marker .pin')

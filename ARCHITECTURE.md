@@ -1,6 +1,6 @@
 # システム構造
 
-ブラウザで完結する静的アプリです。GitHub Pages が HTML・CSS・JavaScript を HTTPS で配信します。背景地図は OpenStreetMap に接続し、Google マップと Apple マップは外部リンクで開きます。
+ブラウザで完結する静的アプリです。GitHub Pages が HTML・CSS・JavaScript を HTTPS で配信します。Web版の背景地図は OpenStreetMap に接続し、次の地点への案内は Apple マップへの外部リンクで開きます。
 
 ## ファイル構成
 
@@ -13,6 +13,7 @@ gomi-route/
 ├── route-tools.js         測位・手描き線の編集と保存・次の地点へのナビ
 ├── routes.js              拠点・曜日別ルート・地点と経路の座標
 ├── vendor/leaflet/        Leaflet 1.9.4、画像、ライセンス
+├── ios/                   SwiftUI・MapKit の iPhone アプリと Xcode プロジェクト
 ├── .nojekyll              GitHub Pages で静的ファイルを配信する設定
 ├── .gitignore             ローカル作業ファイルの除外
 ├── AGENTS.md              共通開発ルール
@@ -50,9 +51,9 @@ gomi-route/
 
 手描き線は `gomi-route:drawn-paths:v2` に曜日 ID ごとの点の列を保存します。各点は `id`、`position`、回収地点かどうかを示す `collect` を持ちます。地図・回収一覧・ナビは同じ座標を参照し、通過点は描画にだけ使います。旧キー `gomi-route:drawn-paths:v1` の座標は、現行値がなければ手描き回収地点として読み取ります。
 
-GPS追従はブラウザの `watchPosition` を使い、停止時は `clearWatch` で解除します。取得した座標と精度は実行中の画面で使用します。次地点へのナビリンクは、Google マップと Apple マップそれぞれの URL 形式で、同じ目的地の座標を渡します。経路は選択したサービスが計算します。
+GPS追従はブラウザの `watchPosition` を使い、停止時は `clearWatch` で解除します。取得した座標と精度は実行中の画面で使用します。次地点へのナビリンクは、目的地の座標を Apple マップに渡します。
 
-比較用の Google マップは開いたときにだけ読込みます。登録ルートの直前の地点と次の目的地の座標で参考経路を表示します。2 点が同じ場合は周辺地図を表示します。この試作の比較表示は Google マップの公開共有形式を使い、API キーと課金設定を用意せずに動作します。アプリが取得した現在地は比較地図の URL に含めません。
+iPhone版は Core Location で現在地を取得し、経路検索を押した時に Apple MapKit に出発地と目的地を渡します。回収進捗と手描き座標の保存先は UserDefaults です。共通の仮データは `node ios/sync-routes.mjs` で `routes.js` から同梱 JSON に反映します。
 
 ## イラスト素材
 

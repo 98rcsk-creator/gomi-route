@@ -1,0 +1,41 @@
+name: iPhone sample
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'routes.js'
+      - '.github/workflows/ios-sample.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the shared demo routes
+        run: node ios/sync-routes.mjs --check
+      - name: Build iPhone app
+        run: |
+          xcodebuild -project ios/CollectionRoute.xcodeproj -scheme CollectionRoute \
+            -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/collection-route-build" CODE_SIGNING_ALLOWED=NO build
+      - name: Launch the app in an iPhone simulator
+        run: |
+          DEVICE=$(xcrun simctl list -j devices available | python3 -c 'import json, sys; print(next(d["udid"] for group in reversed(list(json.load(sys.stdin)["devices"].values())) for d in group if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$RUNNER_TEMP/collection-route-build/Build/Products/Debug-iphonesimulator/CollectionRoute.app"
+          xcrun simctl launch "$DEVICE" jp.collectionroute.sample
+          sleep 8
+          xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/collection-route-iphone.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iPhone-simulator-preview
+          path: ${{ runner.temp }}/collection-route-iphone.png
+          retention-days: 10
