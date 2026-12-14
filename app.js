@@ -197,8 +197,8 @@ function drawSketch(points, arrows, checked, visits, custom) {
   const markers = visits.map((stop) => {
     const [x, y] = plot(stop.position);
     const done = checked.has(stop.id);
-    const fill = stop.base ? '#344e55' : done ? '#17694d' : 'var(--route)';
-    return `<g transform="translate(${x} ${y})"><circle r="13" fill="${fill}" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" font-size="12" fill="white" font-weight="bold">${stop.number}</text>${done ? '<text x="9" y="-8" fill="#17694d" stroke="white" stroke-width="3" paint-order="stroke" font-size="13" font-weight="bold">✓</text>' : ''}</g>`;
+    const fill = stop.base ? 'var(--base)' : done ? 'var(--done)' : 'var(--route)';
+    return `<g transform="translate(${x} ${y})"><circle r="13" fill="${fill}" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" font-size="12" fill="white" font-weight="bold">${stop.number}</text>${done ? '<text x="9" y="-8" fill="var(--done)" stroke="white" stroke-width="3" paint-order="stroke" font-size="13" font-weight="bold">✓</text>' : ''}</g>`;
   });
   element('fallback').innerHTML = `<g transform="translate(175 150) scale(${sketchZoom}) translate(-175 -150)">
     <polyline points="${points.map(plot).join(' ')}" stroke="var(--route)" stroke-width="5" fill="none" stroke-linejoin="round" stroke-dasharray="${custom ? 'none' : '8 4'}"/>

@@ -7,11 +7,11 @@
   <title>収集ルート管理 | 確認用サンプル</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=0.4.0">
+  <link rel="stylesheet" href="styles.css?v=0.4.1">
   <script src="vendor/leaflet/leaflet.js" defer></script>
   <script src="routes.js" defer></script>
   <script src="route-tools.js?v=0.4.0" defer></script>
-  <script src="app.js?v=0.4.0" defer></script>
+  <script src="app.js?v=0.4.1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -26,14 +26,20 @@
 
   <main class="page-width">
     <details class="guide panel">
-      <summary>はじめて使う方へ</summary>
-      <ol>
-        <li><strong>曜日を選ぶ。</strong> 選んだ曜日の地図と回収一覧が表示されます。</li>
-        <li><strong>地図で確認する。</strong> 番号が回収順、矢印が進行方向です。「GPS追従を開始」で現在地を見ながら確認できます。</li>
-        <li><strong>回収済みをチェックする。</strong> 回収一覧で地点にチェックを入れると、次の地点と進捗が更新されます。</li>
-      </ol>
-      <p><strong>道を描くには</strong> 「通る道を描く」を押し、地図を順にタップすると、その場所が回収一覧に追加されます。曲がり角などは「通過点として打つ」を選んで追加します。「この線を保存」で回収チェックを始められます。</p>
-      <p><strong>次の地点へのナビ</strong> 回収一覧の下で地図アプリを選べます。外部アプリは目的地までの道を計算するため、手描きの道をたどるときはこの画面の地図を使います。</p>
+      <summary>
+        <span class="guide-mark" aria-hidden="true">?</span>
+        <span class="guide-title">はじめて使う方へ</span>
+        <span class="guide-action" aria-hidden="true"><span class="guide-open">使い方を見る</span><span class="guide-close">閉じる</span></span>
+      </summary>
+      <div class="guide-body">
+        <ol>
+          <li><strong>曜日を選ぶ。</strong> 選んだ曜日の地図と回収一覧が表示されます。</li>
+          <li><strong>地図で確認する。</strong> 番号が回収順、矢印が進行方向です。「GPS追従を開始」で現在地を見ながら確認できます。</li>
+          <li><strong>回収済みをチェックする。</strong> 回収一覧で地点にチェックを入れると、次の地点と進捗が更新されます。</li>
+        </ol>
+        <p><strong>道を描くには</strong> 「通る道を描く」を押し、地図を順にタップすると、その場所が回収一覧に追加されます。曲がり角などは「通過点として打つ」を選んで追加します。「この線を保存」で回収チェックを始められます。</p>
+        <p><strong>次の地点へのナビ</strong> 回収一覧の下で地図アプリを選べます。外部アプリは目的地までの道を計算するため、手描きの道をたどるときはこの画面の地図を使います。</p>
+      </div>
     </details>
 
     <section class="panel day-panel" aria-labelledby="day-heading">
