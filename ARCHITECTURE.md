@@ -8,6 +8,7 @@
 gomi-route/
 ├── index.html             画面と読み込み順
 ├── styles.css             レイアウトと地図の見た目
+├── assets/                アプリ内のイラスト
 ├── app.js                 曜日切替・地図描画・進捗保存
 ├── route-tools.js         測位・手描き線の編集と保存・次の地点へのナビ
 ├── routes.js              拠点・曜日別ルート・地点と経路の座標
@@ -50,6 +51,14 @@ gomi-route/
 手描き線は `gomi-route:drawn-paths:v2` に曜日 ID ごとの点の列を保存します。各点は `id`、`position`、回収地点かどうかを示す `collect` を持ちます。地図・回収一覧・ナビは同じ座標を参照し、通過点は描画にだけ使います。旧キー `gomi-route:drawn-paths:v1` の座標は、現行値がなければ手描き回収地点として読み取ります。
 
 GPS追従はブラウザの `watchPosition` を使い、停止時は `clearWatch` で解除します。取得した座標と精度は実行中の画面で使用します。次地点へのナビリンクは、Google マップと Apple マップそれぞれの URL 形式で、同じ目的地の座標を渡します。経路は選択したサービスが計算します。
+
+## イラスト素材
+
+`assets/collection-truck.webp` は組み込みの ImageGen で制作し、ヘッダー表示用に透過 WebP へ縮小しています。
+
+```text
+Use case: productivity-visual. Asset: compact header illustration for a Japanese waste collection route planner. One small Japanese rear-loading municipal garbage collection truck, three-quarter rear side view, with a realistic recognizable compactor silhouette and one tied recycling bag beside the back. Style: polished, slightly playful editorial illustration with clean solid shapes and subtle shading. Palette: cobalt and sky blue, indigo outlines, off-white cab, a small citrus-yellow safety accent. Centered compact composition with modest transparent margins. Genuine transparent background. No lettering, logos, watermark, people, vehicles in the background, or surroundings.
+```
 
 ## 公開環境
 

@@ -26,14 +26,48 @@ body {
   padding-right: max(16px, env(safe-area-inset-right));
 }
 
-.site-header { background: #102c56; color: white; border-bottom: 4px solid #66a5f4; }
-.header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding-block: 17px; }
-.header-inner p { margin: 2px 0 0; color: #dceafd; font-size: .875rem; }
-.sample { color: #edf5ff; background: #ffffff19; border: 1px solid #ffffff54; border-radius: 99px; padding: 4px 11px; font-size: .8125rem; font-weight: 650; white-space: nowrap; }
+.site-header {
+  background: #102c56 radial-gradient(ellipse at 77% 27%, #225fb1 0%, #17437f 37%, #102c56 80%);
+  color: white;
+  border-bottom: 4px solid #73affd;
+}
+.header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(92px, 27vw, 204px);
+  align-items: center;
+  gap: clamp(7px, 3vw, 24px);
+  padding-block: 14px;
+}
+.hero-copy { z-index: 1; }
+.hero-copy h1 { margin-top: 6px; }
+.hero-copy p { margin: 4px 0 0; color: #e3eeff; font-size: .8125rem; }
+.sample {
+  display: inline-block;
+  color: #fff1b7;
+  background: #102c5690;
+  border: 1px solid #ffde7a74;
+  border-radius: 99px;
+  padding: 3px 9px;
+  font-size: .75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hero-art { position: relative; isolation: isolate; }
+.hero-art::before {
+  position: absolute;
+  inset: 3% 6% 5%;
+  z-index: -1;
+  content: '';
+  border: 1px dashed #b8d8ff72;
+  border-radius: 48%;
+  background: radial-gradient(ellipse, #82c0ff54, #8ac0ff12 70%, transparent 74%);
+  transform: rotate(-14deg);
+}
+.hero-art img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 7px #09214580); }
 
 main { padding-top: 16px; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 h1, h2, h3 { margin: 0; line-height: 1.35; }
-h1 { font-size: clamp(1.45rem, 3.7vw, 2rem); letter-spacing: .025em; }
+h1 { font-size: clamp(1.18rem, 5.45vw, 2.15rem); letter-spacing: .015em; }
 h2 { font-size: 1.16rem; }
 h3 { font-size: 1.02rem; }
 .muted, .mapnote, .feedback, .warn, .helper { color: var(--muted); font-size: .875rem; }
@@ -56,9 +90,9 @@ h3 { font-size: 1.02rem; }
   font-weight: 760;
 }
 .guide summary::-webkit-details-marker { display: none; }
-.guide-mark { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #ffffff7a; border-radius: 50%; background: #ffffff20; font-size: 1.16rem; }
+.guide-mark { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #ffe193; border-radius: 50%; background: #ffdd76; color: #193b67; font-size: 1.16rem; }
 .guide-title { line-height: 1.35; }
-.guide-action { align-self: center; padding: 6px 9px; border-radius: 8px; background: white; color: var(--deep); font-size: .8125rem; line-height: 1.35; white-space: nowrap; }
+.guide-action { align-self: center; padding: 6px 9px; border-radius: 8px; background: #fff4ce; color: var(--deep); font-size: .8125rem; line-height: 1.35; white-space: nowrap; }
 .guide-close, .guide[open] .guide-open { display: none; }
 .guide[open] .guide-close { display: inline; }
 .guide[open] summary { border-radius: 17px 17px 0 0; }
@@ -138,7 +172,7 @@ button, a, input, summary { touch-action: manipulation; }
 .done .name { text-decoration: line-through; color: var(--muted); }
 .name { font-weight: 680; }
 .stop small { color: var(--muted); font-size: .8125rem; }
-.stop .next { color: var(--deep); font-weight: 730; }
+.stop .next { display: inline-block; padding: 2px 8px; border-radius: 99px; color: var(--deep); background: #e4efff; font-weight: 730; }
 
 .nav-card { margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: #f5f8fd; }
 .nav-card h3 { margin-top: 2px; }
@@ -151,6 +185,7 @@ button, a, input, summary { touch-action: manipulation; }
 
 @media (max-width: 360px) {
   .page-width { padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); }
+  .header-inner { grid-template-columns: minmax(0, 1fr) 86px; }
   .panel { padding-inline: 11px; }
   .guide { padding-inline: 0; }
   .guide summary { gap: 8px; padding-inline: 10px; }
