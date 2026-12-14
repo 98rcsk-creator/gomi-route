@@ -7,7 +7,7 @@
   <title>ごみ収集ルート管理 | 確認用サンプル</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=0.5.0">
+  <link rel="stylesheet" href="styles.css?v=0.5.1">
   <script src="vendor/leaflet/leaflet.js" defer></script>
   <script src="routes.js" defer></script>
   <script src="route-tools.js?v=0.5.0" defer></script>
@@ -92,8 +92,16 @@
         </div>
         <p class="feedback" id="gpsmsg" role="status"></p>
         <p class="feedback" id="gps-fix"></p>
+        <section class="nav-card" id="nav-card" aria-labelledby="nav-heading">
+          <div class="muted" id="nav-heading">次の回収地点へナビ</div>
+          <h3 id="nav-destination"></h3>
+          <div class="actions">
+            <a id="nav-next" aria-describedby="nav-destination">Google マップで案内</a>
+            <a id="nav-apple" target="_blank" rel="noopener" aria-describedby="nav-destination">Apple マップ<br><span>iPhone標準</span></a>
+          </div>
+        </section>
         <details class="map-compare" id="map-compare">
-          <summary>Google マップと見比べる</summary>
+          <summary>Google マップの参考地図</summary>
           <p class="helper" id="comparison-note"></p>
           <iframe id="comparison-map" title="Google マップの経路比較" referrerpolicy="no-referrer"></iframe>
         </details>
@@ -111,14 +119,6 @@
         </div>
         <div id="stops"></div>
         <p class="feedback" id="storagemsg" role="status"></p>
-        <section class="nav-card" id="nav-card" aria-labelledby="nav-heading">
-          <div class="muted" id="nav-heading">次の地点へナビ</div>
-          <h3 id="nav-destination"></h3>
-          <div class="actions">
-            <a id="nav-next" target="_blank" rel="noopener" aria-describedby="nav-destination">Google マップ</a>
-            <a id="nav-apple" target="_blank" rel="noopener" aria-describedby="nav-destination">Apple マップ<br><span>iPhone標準</span></a>
-          </div>
-        </section>
         <button type="button" class="reset" id="reset">進捗をリセット</button>
       </section>
     </div>
