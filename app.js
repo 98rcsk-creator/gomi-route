@@ -177,7 +177,7 @@ function drawSketch(legs, arrows, checked) {
 function drawMap(legs, arrows, checked, fit) {
   const points = legs.flat();
   routeLayers.clearLayers();
-  if (fit) map.fitBounds(points, { paddingTopLeft: [56, 30], paddingBottomRight: [26, 30], maxZoom: 15 });
+  if (fit) map.fitBounds(points, { paddingTopLeft: [56, 30], paddingBottomRight: [26, 30], maxZoom: 15, animate: false });
   if (route.stops.length) L.polyline(points, { color: route.color, weight: 5, dashArray: '9 6' }).addTo(routeLayers);
 
   for (const { position, angle } of arrows) {
@@ -206,7 +206,7 @@ function setZoomButtons() {
 
 function changeZoom(amount) {
   if (map) {
-    map.setZoom(map.getZoom() + amount);
+    map.setZoom(map.getZoom() + amount, { animate: false });
   } else {
     sketchZoom = Math.max(0.75, Math.min(2.5, sketchZoom + amount * 0.25));
     renderProgress();
@@ -227,7 +227,7 @@ function locate() {
     const position = [coords.latitude, coords.longitude];
     if (gpsMarker) gpsMarker.setLatLng(position);
     else gpsMarker = L.circleMarker(position, { radius: 8, color: '#fff', weight: 3, fillColor: '#1979dc', fillOpacity: 1, className: 'gps-marker' }).addTo(map).bindPopup('現在地');
-    map.setView(position, 15);
+    map.setView(position, 15, { animate: false });
     message.textContent = '現在地を表示しました。曜日ボタンでルート全体に戻れます。';
     button.disabled = false;
   }, (error) => {
