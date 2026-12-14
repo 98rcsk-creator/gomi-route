@@ -51,6 +51,9 @@
 
 - PC・iPhone相当・Android相当で、Google マップへの案内URLと戻った後のチェック状態を確認。実機でのアプリ起動と案内画面は別途確認。
 
+- iPhone版を Xcode でビルドし、iPhoneシミュレーターで起動。曜日選択、上段の登録ルート、下段の Apple マップが表示される画面を確認。[ビルドと画面プレビュー](https://github.com/98rcsk-creator/gomi-route/actions/runs/49265470446)
+- Web版は Apple マップだけを表示する状態で、PC・Android相当・iPhone相当のブラウザ検証を実施。
+
 ## 未完了・未確認
 
 - iPhone版の実機署名、インストール、位置情報の許可、Apple MapKitの経路検索を実機で確認する。
