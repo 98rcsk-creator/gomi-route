@@ -68,7 +68,12 @@ button, a, input { touch-action: manipulation; }
 .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .actions a, .actions button { display: grid; place-items: center; min-height: 44px; border: 0; border-radius: 9px; padding: 8px; text-align: center; text-decoration: none; background: #176a64; color: white; font-weight: 700; font-size: .875rem; line-height: 1.25; }
 .actions button { background: #e9f1f1; color: #176a64; }
-.actions button:disabled { cursor: wait; }
+.route-actions, .route-editor { margin-top: 8px; }
+.route-editor button { background: #f1f5f6; color: #345; }
+.route-editor #draw-save:not(:disabled) { background: #176a64; color: white; }
+.actions button:disabled { opacity: .55; cursor: default; }
+.actions[hidden], .actions [hidden] { display: none; }
+.is-drawing .leaflet-container { cursor: crosshair; }
 .feedback { margin: 8px 0 0; }
 .feedback:empty { margin: 0; }
 

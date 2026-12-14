@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="vendor/leaflet/leaflet.js" defer></script>
   <script src="routes.js" defer></script>
+  <script src="route-tools.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -48,7 +49,23 @@
         <a id="google" target="_blank" rel="noopener">Google マップで確認 ↗</a>
         <button type="button" id="gps">現在地を表示</button>
       </div>
+      <div class="actions route-actions">
+        <button type="button" id="gps-follow">GPS追従を開始</button>
+        <a id="nav-next" target="_blank" rel="noopener">次の地点へナビ ↗</a>
+      </div>
       <p class="feedback" id="gpsmsg" role="status"></p>
+      <p class="feedback" id="gps-fix"></p>
+      <div class="actions route-editor">
+        <button type="button" id="draw-start">通る道を描く</button>
+        <button type="button" id="draw-remove" hidden>保存した線を削除</button>
+      </div>
+      <div class="actions route-editor" id="draw-controls" hidden>
+        <button type="button" id="draw-undo">1点戻す</button>
+        <button type="button" id="draw-clear">最初から引く</button>
+        <button type="button" id="draw-save">この線を保存</button>
+        <button type="button" id="draw-cancel">取り消す</button>
+      </div>
+      <p class="feedback" id="draw-msg" role="status"></p>
       <p class="feedback" id="storagemsg" role="status"></p>
     </section>
 

@@ -8,7 +8,6 @@ let route = routes.find((entry) => entry.day === today) ?? routes[0];
 let saved = readProgress();
 let map;
 let routeLayers;
-let gpsMarker;
 let sketchZoom = 1;
 let stopRows = [];
 
@@ -51,7 +50,7 @@ function routeLegs() {
   });
 }
 
-function arrowOnLeg(points) {
+function arrowOnLeg(points, portion = 0.58) {
   const segments = points.slice(1).map(([lat, lng], index) => {
     const start = points[index];
     const dy = lat - start[0];
@@ -59,7 +58,7 @@ function arrowOnLeg(points) {
     const east = dx * Math.cos(lat * Math.PI / 180);
     return { start, dy, dx, length: Math.hypot(east, dy), angle: Math.atan2(-dy, east) * 180 / Math.PI };
   });
-  let distance = segments.reduce((sum, segment) => sum + segment.length, 0) * 0.58;
+  let distance = segments.reduce((sum, segment) => sum + segment.length, 0) * portion;
   for (const { start, dy, dx, length, angle } of segments) {
     if (length && distance <= length) {
       const fraction = distance / length;
@@ -97,7 +96,6 @@ function renderDay() {
   });
   element('area').textContent = `${route.area} ・ サンプル`;
   element('routeTitle').textContent = `${route.day}曜日 / ${route.kind}`;
-  element('gpsmsg').textContent = '';
   sketchZoom = 1;
 
   stopRows = route.stops.map((stop, index) => {
@@ -140,9 +138,11 @@ function renderProgress(fit = false) {
     status.textContent = done ? '回収済み' : next === stop ? '次の回収地点' : `回収地点 ${index + 1}`;
   });
   googleLink(next);
+  googleNavigationLink(next);
+  renderDrawControls();
 
   const legs = routeLegs();
-  const arrows = legs.map(arrowOnLeg).filter(Boolean);
+  const arrows = legs.map((leg) => arrowOnLeg(leg)).filter(Boolean);
   if (map) drawMap(legs, arrows, checked, fit);
   else drawSketch(legs, arrows, checked);
 }
@@ -175,10 +175,24 @@ function drawSketch(legs, arrows, checked) {
 }
 
 function drawMap(legs, arrows, checked, fit) {
-  const points = legs.flat();
+  const customPath = draftPath ?? getSavedPath();
+  const custom = customPath.length >= 2;
+  const points = custom ? customPath : legs.flat();
   routeLayers.clearLayers();
   if (fit) map.fitBounds(points, { paddingTopLeft: [56, 30], paddingBottomRight: [26, 30], maxZoom: 15, animate: false });
-  if (route.stops.length) L.polyline(points, { color: route.color, weight: 5, dashArray: '9 6' }).addTo(routeLayers);
+  if (custom || route.stops.length) {
+    L.polyline(points, {
+      color: route.color, weight: custom ? 6 : 5, dashArray: custom ? null : '9 6',
+      className: custom ? 'drawn-path' : '', interactive: false,
+    }).addTo(routeLayers);
+  }
+  if (draftPath?.length) {
+    L.circleMarker(draftPath.at(-1), { radius: 5, color: route.color, fillOpacity: 1, interactive: false }).addTo(routeLayers);
+  }
+  if (custom) {
+    const portions = customPath.length < 4 ? [0.5] : [0.25, 0.5, 0.75];
+    arrows = portions.map((portion) => arrowOnLeg(points, portion)).filter(Boolean);
+  }
 
   for (const { position, angle } of arrows) {
     const html = `<svg viewBox="0 0 16 18" width="16" height="18" style="transform:rotate(${angle}deg)" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${arrowShape}</svg>`;
@@ -193,7 +207,9 @@ function drawMap(legs, arrows, checked, fit) {
     const caption = document.createElement('span');
     caption.textContent = title;
     const icon = L.divIcon({ className: 'route-marker', html: `<div class="pin${style}">${index || 'S'}</div>`, iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14] });
-    const marker = L.marker(stop.position, { icon, title }).bindPopup(caption).addTo(routeLayers);
+    const editing = draftPath !== null;
+    const marker = L.marker(stop.position, { icon, title, interactive: !editing, keyboard: !editing }).addTo(routeLayers);
+    if (!editing) marker.bindPopup(caption);
     marker.getElement().setAttribute('aria-label', title);
   });
   setZoomButtons();
@@ -213,29 +229,6 @@ function changeZoom(amount) {
   }
 }
 
-function locate() {
-  const message = element('gpsmsg');
-  const button = element('gps');
-  if (!map || !window.isSecureContext || !navigator.geolocation) {
-    message.textContent = '現在地の表示には、地図と位置情報に対応したブラウザが必要です。';
-    return;
-  }
-
-  button.disabled = true;
-  message.textContent = '位置情報を取得中…';
-  navigator.geolocation.getCurrentPosition(({ coords }) => {
-    const position = [coords.latitude, coords.longitude];
-    if (gpsMarker) gpsMarker.setLatLng(position);
-    else gpsMarker = L.circleMarker(position, { radius: 8, color: '#fff', weight: 3, fillColor: '#1979dc', fillOpacity: 1, className: 'gps-marker' }).addTo(map).bindPopup('現在地');
-    map.setView(position, 15, { animate: false });
-    message.textContent = '現在地を表示しました。曜日ボタンでルート全体に戻れます。';
-    button.disabled = false;
-  }, (error) => {
-    message.textContent = error.code === 1 ? '位置情報の使用が許可されていません。ブラウザの設定を確認してください。' : '位置情報を取得できませんでした。時間をおいて再試行してください。';
-    button.disabled = false;
-  }, { timeout: 10000, maximumAge: 30000 });
-}
-
 function setupMap() {
   if (!window.L) return;
   map = L.map('map', { zoomControl: false, minZoom: 3, maxZoom: 19, scrollWheelZoom: false });
@@ -246,7 +239,7 @@ function setupMap() {
     referrerPolicy: 'strict-origin-when-cross-origin',
   });
   const note = element('mapnote');
-  const normalNote = '点線は仮ルート、矢印は走行方向。';
+  const normalNote = '点線は仮ルート、実線は手描きのルート。矢印は走行方向。';
   let loadedTiles = 0;
   tiles.on('loading', () => { loadedTiles = 0; });
   tiles.on('tileload', () => {
@@ -254,7 +247,7 @@ function setupMap() {
     note.textContent = normalNote;
   });
   tiles.on('load', () => {
-    if (!loadedTiles) note.textContent = '背景地図を読み込めません。点線・矢印・回収地点は表示できます。';
+    if (!loadedTiles) note.textContent = '背景地図を読み込めません。ルート線・矢印・回収地点は表示できます。';
   });
   tiles.addTo(map);
   map.on('zoomend', setZoomButtons);
@@ -267,17 +260,13 @@ const days = routes.map((entry) => {
   button.type = 'button';
   button.textContent = entry.day;
   button.setAttribute('aria-label', `${entry.day}曜日`);
-  button.addEventListener('click', () => {
-    route = entry;
-    renderDay();
-  });
+  button.addEventListener('click', () => switchDay(entry));
   return button;
 });
 element('days').append(...days);
 element('reset').addEventListener('click', () => {
   if (checkedStops().size && confirm(`${route.day}曜日のチェックをすべて解除しますか？`)) saveProgress([]);
 });
-element('gps').addEventListener('click', locate);
 element('zoom-in').addEventListener('click', () => changeZoom(1));
 element('zoom-out').addEventListener('click', () => changeZoom(-1));
 addEventListener('storage', (event) => {
@@ -287,4 +276,5 @@ addEventListener('storage', (event) => {
   }
 });
 setupMap();
+setupRouteTools();
 renderDay();

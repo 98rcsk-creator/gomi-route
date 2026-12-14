@@ -8,7 +8,8 @@
 gomi-route/
 ├── index.html             画面と読み込み順
 ├── styles.css             レイアウトと地図の見た目
-├── app.js                 曜日切替・描画・現在地・進捗保存
+├── app.js                 曜日切替・地図描画・進捗保存
+├── route-tools.js         測位・手描き線の編集と保存・次の地点へのナビ
 ├── routes.js              拠点・曜日別ルート・地点と経路の座標
 ├── vendor/leaflet/        Leaflet 1.9.4、画像、ライセンス
 ├── .nojekyll              GitHub Pages で静的ファイルを配信する設定
@@ -24,7 +25,7 @@ gomi-route/
 
 ## ルートデータの形式
 
-`index.html` は Leaflet、`routes.js`、`app.js` の順に読み込みます。`routes.js` は設定データ `ROUTE_DATA` を宣言し、`app.js` が読み取ります。
+`index.html` は Leaflet、`routes.js`、`route-tools.js`、`app.js` の順に読み込みます。`routes.js` は設定データ `ROUTE_DATA` を宣言し、`app.js` が読み取ります。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -41,6 +42,12 @@ gomi-route/
 ## 進捗の保存
 
 保存キー `gomi-route:progress:v2` の `localStorage` 値に、曜日 ID をキーとし回収済み地点 ID の配列を値とする JSON を格納します。曜日 ID は全体、地点 ID は同じ曜日の中で一意にし、同じ回収地点の進捗を維持する場合は ID を保ちます。旧添付版の保存データが同じオリジンにある場合は、現行の保存値がない時に旧形式を読み取ります。
+
+## 手描き線と測位
+
+手描き線は `gomi-route:drawn-paths:v1` に曜日 ID ごとの座標列を保存します。既定ルートの設定は `routes.js` にあり、手描き線を保存したブラウザでは、該当曜日の線の描画に手描き座標を優先します。
+
+GPS追従はブラウザの `watchPosition` を使い、停止時は `clearWatch` で解除します。取得した座標と精度は実行中の画面で使用します。Google マップへのナビリンクは目的地だけを指定し、Google マップ側で経路を計算します。
 
 ## 公開環境
 
